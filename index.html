@@ -1,0 +1,139 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simple Weather App</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="weather-container">
+    <h1>Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name" />
+    <button id="getWeatherBtn">Get Weather</button>
+    <div class="weather-result" id="weatherResult"></div>
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html><style>body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.weather-container {
+  background: white;
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  width: 300px;
+  text-align: center;
+}
+
+h1 {
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+input[type="text"] {
+  width: 80%;
+  padding: 0.5rem;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+button {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: #4facfe;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background: #00f2fe;
+}
+
+.weather-result {
+  margin-top: 1.5rem;
+}
+
+.weather-icon {
+  width: 100px;
+  height: 100px;
+}
+
+.temp {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-top: 0.5rem;
+}
+
+.description {
+  font-size: 1.2rem;
+  color: #666;
+  margin-top: 0.3rem;
+  text-transform: capitalize;
+}</style><script>const apiKey = "5696638ff0a65d143e5bc14139161e3b";
+
+document.getElementById("getWeatherBtn").addEventListener("click", () => {
+  let cityInput = document.getElementById("cityInput").value.trim();
+
+  if (!cityInput) {
+    alert("Please enter a city name");
+    return;
+  }
+
+  // Add default country if missing
+  if (!cityInput.includes(',')) {
+    cityInput += ",NG";
+  }
+
+  fetch(
+    `https://api.openweathermap.org/data/2.5/weather?q=${cityInput}&appid=${apiKey}&units=metric`
+  )
+    .then((res) => res.json())
+    .then((data) => {
+      if (data.cod !== 200) {
+        throw new Error(data.message || "Unable to fetch weather");
+      }
+
+      const iconCode = data.weather[0].icon;
+      const iconUrl = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+      const temp = data.main.temp.toFixed(1);
+      const description = data.weather[0].description;
+
+      // Custom temperature-based emoji/icon
+      let tempIcon = "";
+      if (temp >= 30) {
+        tempIcon = "☀️"; // hot
+      } else if (temp >= 20) {
+        tempIcon = "⛅"; // warm
+      } else if (temp >= 10) {
+        tempIcon = "🌥️"; // cool
+      } else if (temp >= 0) {
+        tempIcon = "🌧️"; // chilly
+      } else {
+        tempIcon = "❄️"; // freezing
+      }
+
+      document.getElementById("weatherResult").innerHTML = `
+        <img src="${iconUrl}" alt="Weather Icon" class="weather-icon" />
+        <div class="temp">${tempIcon} ${temp}°C</div>
+        <div class="description">${description}</div>
+      `;
+    })
+    .catch((error) => {
+      document.getElementById("weatherResult").innerHTML = `<p style="color:red;">${error.message}</p>`;
+    });
+});</script>
